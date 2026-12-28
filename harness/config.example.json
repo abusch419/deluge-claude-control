@@ -1,0 +1,5 @@
+{
+  "kinds": {"Example Track Name": "pad"},
+  "keep": ["midi channel 1"],
+  "never": ["Example Sound Nobody Likes"]
+}
