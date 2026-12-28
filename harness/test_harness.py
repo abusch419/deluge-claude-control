@@ -101,6 +101,11 @@ class SongCheck(unittest.TestCase):
         self.assertTrue(any("is empty" in p for p in problems(quiet, ["Big Lead"])))
         self.assertEqual(problems(quiet, ["Big Lead"], {"keep": ["Big Lead"]}), [])
 
+    def test_deluge_quirks_in_the_file(self):
+        midi = '<midi channel="0" colour="128"><midiDevice><ccLabels 0="" 74="Cutoff" /></midiDevice></midi>'
+        quirky = load(song([midi, audio("Drums & Fills", 2)], []))
+        self.assertEqual([t.name for t in sc.Song(quirky).tracks], ["midi channel 1", "Drums & Fills"])
+
     def test_tempo(self):
         self.assertIn("tempo", problems(song(TRACKS, CLIPS, "20"))[0])
         self.assertEqual(problems(song(TRACKS, CLIPS, "20"), ["song settings"]), [])

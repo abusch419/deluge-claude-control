@@ -45,6 +45,15 @@ def plain(text):
     return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
 
 
+def read_song(path):
+    """The Deluge writes two things that aren't valid XML: MIDI tracks use bare numbers as names, and & isn't escaped."""
+    with open(path, encoding="utf-8", errors="surrogateescape") as f:
+        text = f.read()
+    text = re.sub(r'(?<=\s)(\d+)(?==")', r"cc\1", text)
+    text = re.sub(r"&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9A-Fa-f]+);)", "&amp;", text)
+    return ET.fromstring(text.encode("utf-8", "surrogateescape").decode("utf-8", "replace"))
+
+
 def is_view(name):
     return name in VIEW or name.startswith(VIEW_PREFIXES)
 
@@ -116,7 +125,7 @@ class Track:
 
 class Song:
     def __init__(self, path):
-        self.root = ET.parse(path).getroot()
+        self.root = read_song(path)
         if self.root.tag != "song":
             raise ValueError(f"{path} is not a Deluge song")
         self.tracks = [Track(e) for e in self.root.find("instruments")]
